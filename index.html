@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nike running division — commande en ligne</title>
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --ink: #111111;
+      --muted: #666666;
+      --border: #e5e5e5;
+      --accent: #111111;
+    }
+    * { box-sizing: border-box; text-transform: lowercase; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.05em; font-size: 1rem; }
+    .cart-btn {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hero {
+      padding: 32px 20px 18px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 4vw, 2.5rem); }
+    .hero p { margin: 0; color: var(--muted); }
+    .filters {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 18px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .media-box {
+      position: relative;
+      height: 260px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      background: #1a1a1a;
+    }
+    .media-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .media-badge {
+      position: relative;
+      z-index: 2;
+      background: rgba(0,0,0,0.68);
+      color: #fff;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .tag { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+    .title { margin: 4px 0; font-size: 1.05rem; font-weight: 700; }
+    .desc { font-size: 0.85rem; color: var(--muted); margin: 0 0 8px; }
+    .price { font-weight: 800; font-size: 1.1rem; }
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .add-btn {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .add-btn:disabled { opacity: 0.6; cursor: wait; }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(420px, 100%);
+      background: #fff;
+      height: 100%;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cart-item {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row { display: flex; justify-content: space-between; font-weight: 700; }
+    .small { font-size: 0.85rem; color: var(--muted); }
+    .order-box { display: grid; gap: 8px; margin-top: 8px; }
+    .msg {
+      background: #eefaf0;
+      border: 1px solid #b7e4c7;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      white-space: pre-line;
+    }
+    .msg.warn {
+      background: #fff8e6;
+      border-color: #f3d082;
+    }
+    .wa-btn {
+      display: inline-block;
+      margin-top: 10px;
+      background: #1b4332;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+    .test-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">nike running division</div>
+    <button class="cart-btn" id="openCart">panier (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <h1>running division — vert & noir</h1>
+    <p>ensemble (haut noir ou vert + bas noir) à 900 dh, ou chaque pièce toute seule à 450 dh.</p>
+  </section>
+
+  <div class="filters" id="filters"></div>
+  <main class="grid" id="catalog"></main>
+
+  <footer>
+    <button class="test-btn" id="testNotif">tester l'alerte ntfy sur mon téléphone</button>
+    <span id="testStatus" class="small" style="margin-left:8px;"></span>
+  </footer>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="row">
+        <span>ton panier</span>
+        <button id="closeCart" style="border:0;background:none;font-size:1.2rem;cursor:pointer;">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <div class="row"><span>sous-total</span><span id="cartTotal">0 dh</span></div>
+
+      <form class="order-box" id="orderForm">
+        <input type="text" id="customerName" placeholder="nom complet" required />
+        <input type="tel" id="customerPhone" placeholder="téléphone (ex: 06...)" required />
+        <input type="text" id="customerCity" value="marrakech" placeholder="ville / quartier" required />
+        <select id="deliveryMode">
+          <option value="livraison à domicile (+35 dh)">livraison à domicile (+35 dh)</option>
+          <option value="retrait local (0 dh)">retrait local (0 dh)</option>
+        </select>
+        <button class="add-btn" id="submitBtn" type="submit">valider la commande</button>
+      </form>
+      <div id="orderSummary"></div>
+    </aside>
+  </div>
+
+  <script>
+    const proto = "https:" + "//";
+    const topic = ["nike", "running", "marrakech", "8492"].join("-");
+    const ntfyUrl = proto + "ntfy.sh/" + topic;
+    const phoneDigits = ["212", "605", "525", "016"].join("");
+    const waBase = proto + "wa.me/" + phoneDigits + "?text=";
+    const imgHost = proto + "i.postimg.cc";
+
+    async function pushToNtfy(title, bodyText) {
+      const url = ntfyUrl + "?title=" + encodeURIComponent(title) + "&priority=high";
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          body: bodyText
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "ensemble demi-zip + bas (noir ou vert)",
+        category: "ensemble",
+        colorLabel: "ensemble // 900 dh",
+        img: imgHost + "/47F35pBh/ensemble.jpg",
+        desc: "haut demi-zip running division (noir ou vert) + pantalon bas noir.",
+        price: 900,
+        sizes: ["xs", "s", "m", "l", "xl"]
+      },
+      {
+        id: 2,
+        name: "demi-zip noir tout seul",
+        category: "noir tout seul",
+        colorLabel: "noir tout seul // 450 dh",
+        img: imgHost + "/5Ykt38nL/noir.jpg",
+        desc: "haut demi-zip running division noir vendu sans pantalon.",
+        price: 450,
+        sizes: ["xs", "s", "m", "l", "xl"]
+      },
+      {
+        id: 3,
+        name: "demi-zip vert tout seul",
+        category: "vert tout seul",
+        colorLabel: "vert tout seul // 450 dh",
+        img: imgHost + "/7GQLVSmS/vert.jpg",
+        desc: "haut demi-zip running division vert menthe vendu sans pantalon.",
+        price: 450,
+        sizes: ["xs", "s", "m", "l", "xl"]
+      },
+      {
+        id: 4,
+        name: "pantalon bas running division tout seul",
+        category: "bas tout seul",
+        colorLabel: "bas tout seul // 450 dh",
+        img: imgHost + "/1nYzHDJ6/bas.jpg",
+        desc: "pantalon bas noir nike running division vendu seul.",
+        price: 450,
+        sizes: ["xs", "s", "m", "l", "xl"]
+      }
+    ];
+
+    const CATEGORIES = ["tout", "ensemble", "noir tout seul", "vert tout seul", "bas tout seul"];
+    let activeCategory = "tout";
+    let cart = [];
+
+    const catalogEl = document.getElementById("catalog");
+    const filtersEl = document.getElementById("filters");
+    const cartCountEl = document.getElementById("cartCount");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function renderFilters() {
+      filtersEl.innerHTML = CATEGORIES.map(cat =>
+        `<button class="filter-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+      ).join("");
+      filtersEl.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderCatalog();
+        };
+      });
+    }
+
+    function renderCatalog() {
+      const list = activeCategory === "tout"
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === activeCategory);
+
+      catalogEl.innerHTML = list.map(p => `
+        <article class="card">
+          <div>
+            <div class="media-box">
+              <img src="${p.img}" alt="${p.name}" />
+              <span class="media-badge">${p.colorLabel}</span>
+            </div>
+            <div class="tag" style="margin-top:10px;">${p.category}</div>
+            <h2 class="title">${p.name}</h2>
+            <p class="desc">${p.desc}</p>
+            <div class="price">${p.price} dh</div>
+          </div>
+          <div style="display:grid;gap:8px;">
+            <select id="size-${p.id}">
+              ${p.sizes.map(s => `<option value="${s}">taille ${s}</option>`).join("")}
+            </select>
+            <button class="add-btn" onclick="addToCart(${p.id})">ajouter au panier</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.addToCart = function(id) {
+      const product = PRODUCTS.find(p => p.id === id);
+      const size = document.getElementById(`size-${id}`).value;
+      const existing = cart.find(item => item.id === id && item.size === size);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...product, size, qty: 1 });
+      renderCart();
+      drawerBackdrop.classList.add("open");
+    };
+
+    window.removeItem = function(index) {
+      cart.splice(index, 1);
+      renderCart();
+    };
+
+    function renderCart() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      cartCountEl.textContent = count;
+      cartTotalEl.textContent = `${subtotal} dh`;
+
+      if (!cart.length) {
+        cartItemsEl.innerHTML = `<p class="small">panier vide.</p>`;
+        return;
+      }
+
+      cartItemsEl.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.name}</strong>
+            <div class="small">taille ${item.size} × ${item.qty}</div>
+          </div>
+          <div style="text-align:right;">
+            <div>${item.price * item.qty} dh</div>
+            <button onclick="removeItem(${idx})" style="border:0;background:none;color:#c00;cursor:pointer;font-size:0.8rem;">retirer</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("openCart").onclick = () => drawerBackdrop.classList.add("open");
+    document.getElementById("closeCart").onclick = () => drawerBackdrop.classList.remove("open");
+    drawerBackdrop.onclick = (e) => { if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open"); };
+
+    document.getElementById("testNotif").onclick = async () => {
+      const status = document.getElementById("testStatus");
+      status.textContent = "envoi du test...";
+      const ok = await pushToNtfy("test boutique nike running", "si tu vois ce message dans ntfy, les commandes arrivent bien !");
+      status.textContent = ok ? "envoyé ! vérifie l'app ntfy." : "bloqué par cet hébergeur (utilise github pages).";
+    };
+
+    document.getElementById("orderForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!cart.length) return;
+
+      const submitBtn = document.getElementById("submitBtn");
+      const summaryEl = document.getElementById("orderSummary");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "envoi en cours...";
+
+      const name = document.getElementById("customerName").value.trim().toLowerCase();
+      const phone = document.getElementById("customerPhone").value.trim().toLowerCase();
+      const city = document.getElementById("customerCity").value.trim().toLowerCase();
+      const delivery = document.getElementById("deliveryMode").value.toLowerCase();
+      const deliveryFee = delivery.includes("+35") ? 35 : 0;
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const total = subtotal + deliveryFee;
+
+      const lines = cart.map(i => `- ${i.name} (${i.size}) x${i.qty} = ${i.price * i.qty} dh`).join("\n");
+      const text = `commande nike running division\nclient: ${name}\ntél: ${phone}\nadresse: ${city}\nmode: ${delivery}\n${lines}\ntotal: ${total} dh`;
+
+      const ok = await pushToNtfy(`nouvelle commande (${total} dh)`, text);
+      const waUrl = waBase + encodeURIComponent(text);
+
+      const statusMsg = ok
+        ? "commande envoyée sur ntfy !"
+        : "notification directe bloquée par cet hébergeur : clique sur whatsapp ci-dessous ou héberge sur github pages.";
+
+      summaryEl.innerHTML =
+        `<div class="msg ${ok ? "" : "warn"}"><strong>${statusMsg}</strong>\n\n${text}\n<a class="wa-btn" href="${waUrl}" target="_blank" rel="noopener">envoyer aussi sur whatsapp</a></div>`;
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "valider la commande";
+    };
+
+    renderFilters();
+    renderCatalog();
+    renderCart();
+  </script>
+</body>
+</html>
