@@ -258,10 +258,7 @@
     async function pushToNtfy(title, bodyText) {
       const url = ntfyUrl + "?title=" + encodeURIComponent(title) + "&priority=high";
       try {
-        const res = await fetch(url, {
-          method: "POST",
-          body: bodyText
-        });
+        const res = await fetch(url, { method: "POST", body: bodyText });
         return res.ok;
       } catch (e) {
         return false;
@@ -410,7 +407,7 @@
       const status = document.getElementById("testStatus");
       status.textContent = "envoi du test...";
       const ok = await pushToNtfy("test boutique nike running", "si tu vois ce message dans ntfy, les commandes arrivent bien !");
-      status.textContent = ok ? "envoyé ! vérifie l'app ntfy." : "bloqué par cet hébergeur (utilise github pages).";
+      status.textContent = ok ? "envoyé ! vérifie l'app ntfy." : "erreur réseau.";
     };
 
     document.getElementById("orderForm").onsubmit = async (e) => {
@@ -437,8 +434,8 @@
       const waUrl = waBase + encodeURIComponent(text);
 
       const statusMsg = ok
-        ? "commande envoyée sur ntfy !"
-        : "notification directe bloquée par cet hébergeur : clique sur whatsapp ci-dessous ou héberge sur github pages.";
+        ? "commande envoyée ! le vendeur a reçu la notification."
+        : "envoi automatique indisponible : clique sur whatsapp ci-dessous.";
 
       summaryEl.innerHTML =
         `<div class="msg ${ok ? "" : "warn"}"><strong>${statusMsg}</strong>\n\n${text}\n<a class="wa-btn" href="${waUrl}" target="_blank" rel="noopener">envoyer aussi sur whatsapp</a></div>`;
