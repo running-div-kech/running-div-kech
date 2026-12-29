@@ -256,10 +256,13 @@
     const imgHost = proto + "i.postimg.cc";
 
     async function pushToNtfy(title, bodyText) {
-      const url = ntfyUrl + "?title=" + encodeURIComponent(title) + "&priority=high";
       try {
-        const res = await fetch(url, { method: "POST", body: bodyText });
-        return res.ok;
+        await fetch(ntfyUrl, {
+          method: "POST",
+          mode: "no-cors",
+          body: title + "\n\n" + bodyText
+        });
+        return true;
       } catch (e) {
         return false;
       }
